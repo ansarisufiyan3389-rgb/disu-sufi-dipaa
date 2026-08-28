@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Canteen - Budget Food Recommendation System</title>
+  <link rel="stylesheet" href="static/css/style.css">
+  <style>
+    .server-status-banner {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 1rem 1.5rem;
+      text-align: center;
+      font-size: 0.95rem;
+      border-bottom: 2px solid #ff5722;
+    }
+    .server-status-banner a {
+      color: #38bdf8;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BANNER -->
+  <div class="server-status-banner">
+    🚀 <strong>Live Backend Server URL:</strong> <a href="http://127.0.0.1:5000" target="_blank">http://127.0.0.1:5000</a> | To start full database backend, run <strong>START_CANTEEN.bat</strong>
+  </div>
+
+  <!-- NAVIGATION BAR -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="http://127.0.0.1:5000" class="brand-logo">
+        <span class="brand-badge">🍱</span>
+        <span>Smart<span style="color: var(--primary);">Canteen</span></span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="http://127.0.0.1:5000" class="active">💡 AI Recommender</a></li>
+        <li><a href="http://127.0.0.1:5000/menu">📜 Menu</a></li>
+        <li><a href="http://127.0.0.1:5000/track">🔔 Track Order</a></li>
+        <li><a href="http://127.0.0.1:5000/admin">👨‍🍳 Admin Portal</a></li>
+        <li><a href="http://127.0.0.1:5000/docs">📖 Viva Docs</a></li>
+        <li>
+          <a href="http://127.0.0.1:5000/checkout" class="cart-btn">
+            🛒 Tray <span id="cartBadge" class="cart-badge" style="display: none;">0</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO HEADER -->
+  <header class="hero-section">
+    <h1 class="hero-title">Hungry on a Budget? 🍔</h1>
+    <p class="hero-subtitle">Enter your pocket money or budget, select your taste, and our optimization engine will suggest the best delicious meal combinations!</p>
+  </header>
+
+  <!-- BUDGET CONTROLS CARD -->
+  <div class="budget-card-container">
+    <div class="budget-card">
+      
+      <!-- Budget Input & Currency Display -->
+      <div class="budget-display-row">
+        <div>
+          <div class="budget-label">Your Available Budget</div>
+          <div style="font-size: 0.8rem; color: var(--gray-600);">Slide or type the exact amount you want to spend</div>
+        </div>
+        <div class="budget-amount-wrapper">
+          <span class="currency-sym">₹</span>
+          <input type="number" id="budgetInput" class="budget-input-val" value="50" min="10" max="1000" step="5">
+        </div>
+      </div>
+
+      <!-- Interactive Slider -->
+      <div class="budget-slider-box">
+        <input type="range" id="budgetSlider" class="budget-slider" min="10" max="300" step="5" value="50">
+      </div>
+
+      <!-- Quick Presets -->
+      <div class="preset-pills">
+        <span class="preset-title">⚡ Quick Presets:</span>
+        <button class="preset-btn" data-amount="30">₹30 (Pocket Snack)</button>
+        <button class="preset-btn active" data-amount="50">₹50 (Standard Break)</button>
+        <button class="preset-btn" data-amount="80">₹80 (Lunch Hour)</button>
+        <button class="preset-btn" data-amount="100">₹100 (Full Feast 🎯)</button>
+        <button class="preset-btn" data-amount="150">₹150 (Duo Treat)</button>
+        <button class="preset-btn" data-amount="200">₹200 (Group Box)</button>
+      </div>
+
+      <!-- Filters: Preferences & Persons -->
+      <div class="filters-grid">
+        <div>
+          <div class="filter-group-title">
+            <span>🌶️ Taste & Dietary Preference</span>
+          </div>
+          <div class="preference-pills">
+            <button class="pref-pill active" data-pref="all">All Vibes</button>
+            <button class="pref-pill" data-pref="Spicy">🌶️ Spicy</button>
+            <button class="pref-pill" data-pref="Filling">🍲 Filling / Heavy</button>
+            <button class="pref-pill" data-pref="Healthy">🥗 Healthy</button>
+            <button class="pref-pill" data-pref="Light">🥣 Light Bite</button>
+            <button class="pref-pill" data-pref="Sweet">🍰 Sweet</button>
+            <button class="pref-pill" data-pref="Beverage">☕ Drinks & Chai</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="filter-group-title">
+            <span>👥 Number of Persons</span>
+          </div>
+          <div class="person-stepper">
+            <button class="stepper-btn" id="personMinus">-</button>
+            <span class="stepper-value" id="personCount">1</span>
+            <button class="stepper-btn" id="personPlus">+</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MAIN RESULTS CONTAINER -->
+  <main class="main-container">
+    
+    <!-- Exact Budget Challenge Dynamic Banner -->
+    <div id="exactChallengeBanner"></div>
+
+    <div id="recommendationsLoading" style="display: none; text-align: center; padding: 2rem;">
+      <div style="font-size: 2rem;">⏳</div>
+      <div style="color: var(--gray-600); font-weight: 600; margin-top: 0.5rem;">Optimizing combinations for your budget...</div>
+    </div>
+
+    <div id="recommendationsContent">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">
+            <span>✨ Curated Smart Combinations</span>
+          </h2>
+          <p class="section-subtitle">Specially optimized for best taste, portion balance, and budget utilization</p>
+        </div>
+      </div>
+
+      <div id="curatedCardsGrid" class="recommendations-grid"></div>
+
+      <!-- All Alternative Valid Combos -->
+      <div style="margin-top: 2rem; background: var(--white); border-radius: var(--radius-md); padding: 1.5rem; border: 1px solid var(--gray-200);">
+        <div class="section-header" style="margin-bottom: 1rem;">
+          <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--dark);">
+            📋 More Budget Combinations
+          </h3>
+          <span style="font-size: 0.85rem; color: var(--gray-600);">Ranked by combination score</span>
+        </div>
+        <div id="allCombosList"></div>
+      </div>
+    </div>
+
+    <!-- DIRECT FOOD MENU (KYA-KYA ORDER KAR SAKTE HAIN) -->
+    <section style="margin-top: 3.5rem;">
+      <div class="section-header" style="flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h2 class="section-title">
+            <span>🍛 Canteen Full Menu – Kya-kya Order Kar Sakte Hain</span>
+          </h2>
+          <p class="section-subtitle">Single item ya custom order karne ke liye neeche diye gaye items me se choose karein</p>
+        </div>
+
+        <!-- Quick Search -->
+        <div style="max-width: 280px; width: 100%;">
+          <input type="text" id="homeMenuSearch" class="form-input" placeholder="🔍 Search item (e.g. Maggi, Samosa)..." oninput="filterHomeMenu()">
+        </div>
+      </div>
+
+      <!-- Category Tabs -->
+      <div class="menu-category-tabs">
+        <button class="category-tab active" data-cat="all" onclick="selectHomeCategory('all', this)">All Items</button>
+        <button class="category-tab" data-cat="Snacks" onclick="selectHomeCategory('Snacks', this)">🥟 Snacks & Bites</button>
+        <button class="category-tab" data-cat="Fast Food" onclick="selectHomeCategory('Fast Food', this)">🍔 Fast Food & Momos</button>
+        <button class="category-tab" data-cat="Beverages" onclick="selectHomeCategory('Beverages', this)">🥤 Chai & Cold Drinks</button>
+        <button class="category-tab" data-cat="Meals" onclick="selectHomeCategory('Meals', this)">🍱 Meals & Thali</button>
+        <button class="category-tab" data-cat="Desserts" onclick="selectHomeCategory('Desserts', this)">🍰 Desserts</button>
+      </div>
+
+      <!-- Items Grid -->
+      <div id="homeMenuItemsGrid" class="menu-items-grid"></div>
+    </section>
+
+    <!-- FLOATING TRAY BAR -->
+    <div id="floatingTrayBar" style="display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 600px; background: #1e293b; color: white; padding: 1rem 1.5rem; border-radius: 9999px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); z-index: 1000; display: flex; justify-content: space-between; align-items: center;">
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <span style="font-size: 1.5rem;">🛒</span>
+        <div>
+          <div id="floatingTrayCount" style="font-weight: 700; font-size: 0.95rem;">0 Items in Tray</div>
+          <div id="floatingTrayTotal" style="font-size: 0.8rem; color: #38bdf8;">Total: ₹0</div>
+        </div>
+      </div>
+      <a href="http://127.0.0.1:5000/checkout" class="add-combo-btn" style="background: #ff5722; text-decoration: none; padding: 0.6rem 1.4rem; border-radius: 9999px;">
+        Proceed to Order & Pay ➔
+      </a>
+    </div>
+
+  </main>
+
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div>
+        <strong>Smart Canteen</strong> • Budget-Based Food Recommendation System
+      </div>
+      <div>
+        <span class="footer-badge">🎓 College / School Capstone Project</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- JavaScript -->
+  <script src="static/js/app.js"></script>
+</body>
+</html>
